@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Python Quiz &amp; Knowledge Tester | Hariharasudhan</title>
+    <meta
+      name="description"
+      content="Dynamic multiple-choice Python & Computer Science quiz engine with randomized questions, countdown timer, instant explanations, and high score leaderboard."
+    />
+
+    <!-- Google Fonts: Outfit & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#" class="brand" id="brand-home">
+          <span class="brand-icon"><i class="fa-solid fa-brain"></i></span>
+          <div>
+            <div class="brand-title">
+              PyQuiz<span class="accent">.py</span>
+            </div>
+            <div class="brand-sub">Interactive Python Quiz &amp; Knowledge Tester</div>
+          </div>
+        </a>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="btn-open-leaderboard"
+          >
+            <i class="fa-solid fa-trophy"></i>
+            <span class="hide-sm">Leaderboard</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="btn-export-scores"
+            title="Export high scores as JSON"
+          >
+            <i class="fa-solid fa-file-export"></i>
+            <span class="hide-sm">Export Scores</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label="Toggle dark mode"
+            title="Toggle Light / Dark Theme"
+          >
+            <i class="fa-solid fa-moon" id="theme-icon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Screen 1: Setup / Home -->
+      <section id="screen-setup" class="screen">
+        <div class="hero-block">
+          <span class="pill-tag">
+            <span class="pulse-dot"></span> Project 03 • Interactive Logic &amp; Algorithms
+          </span>
+          <h1>Test Your Python &amp; CS Skills</h1>
+          <p>
+            Randomized questions and options, live countdown timer, instant code
+            explanations, keyboard shortcuts (<code>1-4</code> / <code>A-D</code>),
+            and a persistent high-score leaderboard.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <!-- Left: Config Form -->
+          <form class="card setup-card" id="setup-form">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-sliders accent"></i> Configure Quiz</h2>
+              <span class="bank-pill" id="bank-count">30 Questions</span>
+            </div>
+
+            <div class="form-group">
+              <label for="input-player">Your Name (for Leaderboard)</label>
+              <input
+                type="text"
+                id="input-player"
+                placeholder="e.g. Hariharasudhan"
+                maxlength="28"
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="select-category">Topic</label>
+                <select id="select-category">
+                  <option value="All Topics">All Topics</option>
+                  <option value="Python Basics">Python Basics</option>
+                  <option value="OOPs">OOPs</option>
+                  <option value="DSA & Algorithms">DSA &amp; Algorithms</option>
+                  <option value="SQL & CS Core">SQL &amp; CS Core</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="select-difficulty">Difficulty</label>
+                <select id="select-difficulty">
+                  <option value="All Levels">All Levels</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="select-count">Questions</label>
+                <select id="select-count">
+                  <option value="5">5 Questions</option>
+                  <option value="10" selected>10 Questions</option>
+                  <option value="15">15 Questions</option>
+                  <option value="20">20 Questions</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="select-timer">Timer / Question</label>
+                <select id="select-timer">
+                  <option value="15">15 Seconds</option>
+                  <option value="20" selected>20 Seconds</option>
+                  <option value="30">30 Seconds</option>
+                  <option value="0">No Timer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pool-info" id="pool-info">
+              Matching questions available: <strong>30</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              <i class="fa-solid fa-play"></i> Start Quiz
+            </button>
+          </form>
+
+          <!-- Right: Topic Overview & Best Score -->
+          <div class="setup-side">
+            <div class="best-banner">
+              <div>
+                <div class="best-label"><i class="fa-solid fa-crown"></i> Best Score</div>
+                <div class="best-value mono" id="home-best-score">—</div>
+                <div class="best-meta" id="home-best-meta">Play your first quiz to set a record!</div>
+              </div>
+              <div class="best-badge"><i class="fa-brands fa-python"></i></div>
+            </div>
+
+            <div class="card topics-card">
+              <h3><i class="fa-solid fa-layer-group accent"></i> Topics Covered</h3>
+              <div class="topic-grid">
+                <div class="topic-tile">
+                  <i class="fa-brands fa-python"></i>
+                  <div>
+                    <strong>Python Basics</strong>
+                    <span>Types, slicing, comprehensions</span>
+                  </div>
+                </div>
+                <div class="topic-tile">
+                  <i class="fa-solid fa-cubes"></i>
+                  <div>
+                    <strong>OOPs</strong>
+                    <span>Classes, inheritance, MRO</span>
+                  </div>
+                </div>
+                <div class="topic-tile">
+                  <i class="fa-solid fa-diagram-project"></i>
+                  <div>
+                    <strong>DSA &amp; Algorithms</strong>
+                    <span>Big-O, trees, sorting</span>
+                  </div>
+                </div>
+                <div class="topic-tile">
+                  <i class="fa-solid fa-database"></i>
+                  <div>
+                    <strong>SQL &amp; CS Core</strong>
+                    <span>JOINs, ACID, HTTP, Git</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Active Quiz -->
+      <section id="screen-quiz" class="screen hidden">
+        <div class="quiz-shell">
+          <div class="quiz-topbar">
+            <div class="quiz-meta-pills">
+              <span class="meta-pill" id="quiz-progress-label">Question 1 / 10</span>
+              <span class="meta-pill subtle" id="quiz-category-label">Python Basics</span>
+              <span class="meta-pill diff" id="quiz-difficulty-label">Easy</span>
+            </div>
+
+            <div class="quiz-stats-right">
+              <span class="streak-pill" id="quiz-streak-pill">
+                <i class="fa-solid fa-fire"></i> <span id="quiz-streak">0</span>
+              </span>
+              <span class="score-pill">
+                Score: <strong class="mono" id="quiz-score">0</strong>
+              </span>
+              <button type="button" class="btn btn-text btn-xs" id="btn-quit-quiz">
+                Quit
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+          </div>
+
+          <div class="card question-card">
+            <div class="question-head">
+              <h2 id="question-text">Question loads here</h2>
+              <div class="timer-ring-wrap" id="timer-wrap" aria-label="Time remaining">
+                <svg class="timer-svg" viewBox="0 0 64 64">
+                  <circle class="timer-track" cx="32" cy="32" r="27" />
+                  <circle class="timer-fill" id="timer-circle" cx="32" cy="32" r="27" />
+                </svg>
+                <span class="timer-text mono" id="timer-text">20</span>
+              </div>
+            </div>
+
+            <pre class="code-block hidden" id="question-code"><code></code></pre>
+
+            <div class="options-grid" id="options-grid"></div>
+
+            <div class="explanation-box hidden" id="explanation-box">
+              <div class="exp-head" id="explanation-head"></div>
+              <p id="explanation-text"></p>
+            </div>
+
+            <div class="question-foot">
+              <span class="shortcut-hint">
+                Keys: <code>1-4</code> or <code>A-D</code> to answer • <code>Enter</code> next
+              </span>
+              <button type="button" class="btn btn-primary hidden" id="btn-next">
+                <span>Next Question</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Results & Review -->
+      <section id="screen-results" class="screen hidden">
+        <div class="card results-hero">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 140 140">
+              <circle class="score-track" cx="70" cy="70" r="58" />
+              <circle class="score-fill" id="result-ring" cx="70" cy="70" r="58" />
+            </svg>
+            <div class="score-center">
+              <strong class="mono" id="result-percent">0%</strong>
+              <span id="result-fraction">0 / 10</span>
+            </div>
+          </div>
+
+          <div class="results-info">
+            <span class="result-badge" id="result-badge">Strong Coder</span>
+            <h1 id="result-title">Great job!</h1>
+            <p id="result-subtitle">Summary of your quiz performance.</p>
+
+            <div class="result-stats">
+              <div>
+                <span>Time Taken</span>
+                <strong class="mono" id="result-time">0s</strong>
+              </div>
+              <div>
+                <span>Best Streak</span>
+                <strong class="mono" id="result-streak">0</strong>
+              </div>
+              <div>
+                <span>Correct / Wrong</span>
+                <strong class="mono" id="result-cw">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-primary" id="btn-retry-quiz">
+                <i class="fa-solid fa-rotate-right"></i> Play Again
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-new-setup">
+                <i class="fa-solid fa-sliders"></i> Change Topic
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-results-lb">
+                <i class="fa-solid fa-trophy"></i> Leaderboard
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card review-card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-clipboard-check accent"></i> Answer Review</h2>
+            <span class="count-pill" id="review-count">0 items</span>
+          </div>
+          <div class="review-list" id="review-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          Built by <strong>Hariharasudhan</strong> • Scores stored locally in
+          <code>localStorage</code> • Python CLI in <code>main.py</code>
+        </div>
+        <div class="footer-links">
+          <a href="main.py" download>
+            <i class="fa-brands fa-python"></i> Download CLI (main.py)
+          </a>
+          <a
+            href="https://github.com/Hariharasudhan-003"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="fa-brands fa-github"></i> GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal hidden" id="leaderboard-modal" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" data-close-modal="leaderboard-modal"></div>
+      <div class="modal-panel">
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal="leaderboard-modal"
+          aria-label="Close leaderboard"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="card-header" style="padding-right: 2.4rem">
+          <h2><i class="fa-solid fa-trophy accent"></i> High Score Leaderboard</h2>
+          <button type="button" class="btn btn-danger-ghost btn-xs" id="btn-clear-scores">
+            Clear
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="lb-table" id="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Topic</th>
+                <th>Score</th>
+                <th>Acc</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="lb-empty">
+          <i class="fa-solid fa-ranking-star"></i>
+          <p>No scores recorded yet. Finish a quiz to appear on the leaderboard!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
